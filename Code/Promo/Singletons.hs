@@ -11,12 +11,13 @@
 {-# LANGUAGE TemplateHaskell #-}
 
 module Singletons where
+import Data.Kind(Type)
 import Data.Singletons
 import Data.Singletons.TH
 
 
 $(singletons [d|
-    data Nat :: * where
+    data Nat :: Type where
       Z :: Nat
       S :: Nat -> Nat
 
@@ -27,7 +28,7 @@ $(singletons [d|
 
   
 infixr 6 :>
-data Vec :: Nat -> * -> * where
+data Vec :: Nat -> Type -> Type where
   V0   :: Vec 'Z a
   (:>) :: a -> Vec n a -> Vec ('S n) a
 
