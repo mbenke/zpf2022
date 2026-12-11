@@ -1,5 +1,5 @@
 import MergeSort
-import Test.QuickCheck
+import Test.QuickCheck hiding ((===))
 import Data.List
 import Data.Word
 

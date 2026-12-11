@@ -1,5 +1,8 @@
+{-# LANGUAGE TemplateHaskell #-}
+import           Control.Monad (void)
 import           Hedgehog
 import qualified Hedgehog.Gen as Gen
+import qualified Hedgehog.Range as Range
 import qualified Data.List as L
 
 insert :: Int -> [Int] -> [Int]
@@ -16,19 +19,37 @@ ordered [] = True
 ordered [x] = True
 ordered (x:y:ys) = x <= y && ordered (y:ys)
 
-prop_insert1 x xs = ordered (insert x xs)
+genInt :: Gen Int
+genInt = Gen.int (Range.linear (-100) 100)
 
-prop_insert2 x xs = ordered xs ==> ordered (insert x xs)
+genInts :: Gen [Int]
+genInts = Gen.list (Range.linear 0 20) genInt
 
--- prop_insert3 x xs = collect (length xs) $  ordered xs ==> ordered (insert x xs)
+-- Fails: an arbitrary list need not be ordered
+prop_insert1 :: Property
+prop_insert1 = property $ do
+  x  <- forAll genInt
+  xs <- forAll genInts
+  assert $ ordered (insert x xs)
 
+-- Like QuickCheck's ==>: discard inputs that are not ordered
+prop_insert2 :: Property
+prop_insert2 = property $ do
+  x  <- forAll genInt
+  xs <- forAll genInts
+  if ordered xs then assert (ordered (insert x xs)) else discard
 
+-- Instead of an Arbitrary instance, a generator of ordered lists
 data OrderedInts = OrderedInts [Int] deriving (Eq,Show)
 
-prop_insert4 :: Int -> OrderedInts -> Bool
-prop_insert4  x (OrderedInts xs) = ordered (insert x xs)
+genOrderedInts :: Gen OrderedInts
+genOrderedInts = OrderedInts . L.sort <$> genInts
 
-instance Arbitrary OrderedInts where
-  arbitrary = do
-    xs <- arbitrary
-    return . OrderedInts . L.sort $ xs
+prop_insert4 :: Property
+prop_insert4 = property $ do
+  x <- forAll genInt
+  OrderedInts xs <- forAll genOrderedInts
+  assert $ ordered (insert x xs)
+
+main :: IO ()
+main = void $ checkSequential $$(discover)

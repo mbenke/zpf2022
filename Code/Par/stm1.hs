@@ -12,3 +12,10 @@ main = do
   mapM forkIO $ replicate 20 (incRef px)
   delay (30*baseDelay) `seq` return ()
   atomically (readTVar px) >>= print
+
+baseDelay :: Integer
+baseDelay = 10^7
+
+delay :: Integer -> Integer
+delay 0 = 0
+delay n = delay $! n-1

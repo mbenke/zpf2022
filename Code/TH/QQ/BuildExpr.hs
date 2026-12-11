@@ -16,10 +16,10 @@ mkAdd = mkBin "EAdd"
 
 
 mkIntP :: Integer -> Pat
-mkIntP i = ConP (mkName "EInt") [LitP $ IntegerL i]
+mkIntP i = ConP (mkName "EInt") [] [LitP $ IntegerL i]
 
 mkBinP :: String -> Pat -> Pat -> Pat
-mkBinP s p1 p2 = ConP (mkName s) [p1, p2]
+mkBinP s p1 p2 = ConP (mkName s) [] [p1, p2]
 
 mkAddP :: Pat -> Pat -> Pat
 mkAddP = mkBinP "EAdd"
